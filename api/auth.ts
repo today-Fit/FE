@@ -1,14 +1,28 @@
 import { apiRequest } from "@/api/api";
 import type { LoginRequest, SignRequest, TokenResponse } from "@/types/auth";
 
+const USE_MOCK = !process.env.NEXT_PUBLIC_API_URL;
+
+const MOCK_TOKENS: TokenResponse = {
+  access_token: "mock-access-token",
+  refresh_token: "mock-refresh-token",
+};
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export function saveTokens({ access_token, refresh_token }: TokenResponse) {
   localStorage.setItem("accessToken", access_token);
   localStorage.setItem("refreshToken", refresh_token);
 }
 
-export async function signup(body: SignRequest): Promise<void> {
-  // TODO: 명세서의 실제 경로로 수정 (/auth/signup 은 임시)
-  const tokens = await apiRequest<TokenResponse>("/auth/signup", {
+  export async function signup(body: SignRequest): Promise<void> {
+  if (USE_MOCK) {
+    await delay(500);
+    saveTokens(MOCK_TOKENS);
+    return;
+  }
+
+  const tokens = await apiRequest<TokenResponse>("/auth/register", {
     method: "POST",
     body,
     auth: false,
@@ -21,7 +35,12 @@ export async function signup(body: SignRequest): Promise<void> {
 }
 
 export async function login(body: LoginRequest): Promise<void> {
-  // TODO: 명세서의 실제 경로로 수정 (/auth/login 은 임시)
+  if (USE_MOCK) {
+    await delay(500);
+    saveTokens(MOCK_TOKENS);
+    return;
+  }
+
   const tokens = await apiRequest<TokenResponse>("/auth/login", {
     method: "POST",
     body,
