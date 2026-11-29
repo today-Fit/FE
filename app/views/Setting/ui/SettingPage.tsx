@@ -13,7 +13,7 @@ export default function SettingPage() {
   const [selectedBodyType, setSelectedBodyType] = useState<string | null>(null);
   return (
     <>
-      <main className="flex flex-col px-6 py-8 gap-8">
+      <main className="flex flex-col px-6 py-8 gap-8 ">
         <nav>
           <div className="flex bg-gray-900 rounded-4xl w-full gap-4 flex-col">
             <TitleContainer className="flex px-8 pt-16 gap-4">
