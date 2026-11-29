@@ -1,13 +1,11 @@
 "use client";
 
-import styled from "@emotion/styled";
 import Link from "next/link";
-import React, { useState } from "react";
-import {useRouter} from "next/navigation";
-import {signup} from "@/api/auth"
+import { useRouter } from "next/navigation";
+import { useState, type SubmitEvent } from "react";
+import { signup } from "@/api/auth";
 
-
-const PASSWORD_RULE =  /^(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+const PASSWORD_RULE = /^(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 export default function Signup() {
   const router = useRouter();
@@ -17,249 +15,123 @@ export default function Signup() {
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (loading) return;
 
-    if(!name.trim()) return setError("아이디를 입력해주세요.");
-    if(!PASSWORD_RULE.test(password)) {
+    if (!name.trim()) return setError("아이디를 입력해주세요.");
+    if (!PASSWORD_RULE.test(password)) {
       return setError(
-        "비밀번호는 8자 이상이며, 영어 소문자,숫자,특수문자를 모두 포함해야 합니다."
-      )
+        "비밀번호는 8자 이상이며, 영어 소문자,숫자,특수문자를 모두 포함해야 합니다.",
+      );
     }
 
     setLoading(true);
     setError(null);
 
     try {
-      await signup({name: name.trim(), password});
+      await signup({ name: name.trim(), password });
       router.push("/login");
-    } catch(e) {
-      setError(e instanceof Error ? e.message : "알 수 없는 오류가 발생했습니다.");
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "알 수 없는 오류가 발생했습니다.",
+      );
     } finally {
       setLoading(false);
     }
-  }
+  };
+
+  const inputWrap =
+    "flex h-14 items-center rounded-full border border-[rgba(255,255,255,0.06)] bg-[#1a2233] px-5";
+  const input =
+    "min-w-0 w-0 flex-1 border-none bg-transparent text-[15px] text-white outline-none placeholder:text-[#6b7280]";
+
   return (
-    <Page>
-      <Card>
-        <Title>회원가입</Title>
+    <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_50%_0%,#131a2b_0%,#0b0f1a_60%)] p-6 font-[Pretendard,-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif]">
+      <section className="w-full max-w-[488px] rounded-[28px] border border-[rgba(255,255,255,0.08)] bg-[linear-gradient(180deg,#141c2d_0%,#101624_100%)] px-10 pt-12 pb-9 text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+        <h1 className="m-0 p-10 text-center text-[32px] font-bold tracking-[-0.02em]">
+          회원가입
+        </h1>
 
-        <Form onSubmit={handleSubmit}>
-          <InputWrap>
-            <IconBox>
-              <UserIcon src="/assets/user.svg" alt="유저" />
-            </IconBox>
-            <Input type="text" placeholder="아이디를 입력하세요" autoComplete="username" value={name} onChange={e => setName(e.target.value)} />
-          </InputWrap>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className={inputWrap}>
+            <span className="mr-3 inline-flex items-center">
+              <img
+                src="/assets/user.svg"
+                alt="유저"
+                className="h-[30px] w-[30px] object-contain"
+              />
+            </span>
+            <input
+              type="text"
+              placeholder="아이디를 입력하세요"
+              autoComplete="username"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className={input}
+            />
+          </div>
 
-          <InputWrap>
-            <IconBox>
-              <LockIcon src="/assets/lock.svg" alt="비밀번호" />
-            </IconBox>
-            <Input
+          <div className={inputWrap}>
+            <span className="mr-3 inline-flex items-center">
+              <img
+                src="/assets/lock.svg"
+                alt="비밀번호"
+                className="h-[30px] w-[30px] object-contain"
+              />
+            </span>
+            <input
               type={showPassword ? "text" : "password"}
               placeholder="비밀번호를 입력하세요"
               autoComplete="new-password"
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={(e) => setPassword(e.target.value)}
+              className={input}
             />
-            <EyeButton
+            <button
               type="button"
               aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"}
               onClick={() => setShowPassword((prev) => !prev)}
+              className="inline-flex cursor-pointer items-center justify-center border-none bg-transparent p-1"
             >
-              {showPassword ? (
-                <EyeIcon src="/assets/eye.svg" alt="" />
-              ) : (
-                <EyeOffIcon src="/assets/eye-off.svg" alt="" />
-              )}
-            </EyeButton>
-          </InputWrap>
+              <img
+                src={showPassword ? "/assets/eye.svg" : "/assets/eye-off.svg"}
+                alt=""
+                className="h-5 w-5 object-contain"
+              />
+            </button>
+          </div>
 
-          {error && <EorrorText role="alert">{error}</EorrorText>}
-          <SubmitButton type="submit" disabled={loading}>{loading? "가입 중" : "회원가입"}</SubmitButton>
-        </Form>
+          {error && (
+            <p role="alert" className="m-0 px-2 text-[13px] text-[#f97171]">
+              {error}
+            </p>
+          )}
 
-        <Footer>
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-2 h-[60px] cursor-pointer rounded-full border-none bg-[#3b82f6] text-[17px] font-bold text-white"
+          >
+            {loading ? "가입 중" : "회원가입"}
+          </button>
+        </form>
+
+        <div className="mt-8 flex items-center justify-center gap-2 text-sm text-[#9ca3af]">
           <span>이미 계정이 있으신가요?</span>
-          <TextLink href="/login">
+          <Link
+            href="/login"
+            className="inline-flex cursor-pointer items-center gap-0.5 text-sm font-semibold text-[#4f9cf9] no-underline"
+          >
             로그인하기
-            <Chevron src="/assets/chevron-right.svg" alt="" />
-          </TextLink>
-        </Footer>
-      </Card>
-    </Page>
+            <img
+              src="/assets/chevron-right.svg"
+              alt=""
+              className="h-4 w-4 object-contain"
+            />
+          </Link>
+        </div>
+      </section>
+    </main>
   );
 }
-
-const colors = {
-  bg: "#0b0f1a",
-  cardTop: "#141c2d",
-  cardBottom: "#101624",
-  cardBorder: "rgba(255, 255, 255, 0.08)",
-  field: "#1a2233",
-  fieldBorder: "rgba(255, 255, 255, 0.06)",
-  text: "#ffffff",
-  textMuted: "#9ca3af",
-  placeholder: "#6b7280",
-  primary: "#3b82f6",
-  link: "#4f9cf9",
-  error: "#f97171",
-};
-
-const EorrorText = styled.p`
-    margin: 0;
-    padding: 0 8px; 
-    color: ${colors.error};
-    font-size: 13px;
-`
-
-const Page = styled.main`
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: radial-gradient(circle at 50% 0%, #131a2b 0%, ${colors.bg} 60%);
-  font-family:
-    "Pretendard",
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-`;
-
-const Card = styled.section`
-  width: 100%;
-  max-width: 488px;
-  padding: 48px 40px 36px;
-  border-radius: 28px;
-  background: linear-gradient(
-    180deg,
-    ${colors.cardTop} 0%,
-    ${colors.cardBottom} 100%
-  );
-  border: 1px solid ${colors.cardBorder};
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-  color: ${colors.text};
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  text-align: center;
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  padding: 40px;
-`;
-
-const Form = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-`;
-
-const InputWrap = styled.div`
-  display: flex;
-  align-items: center;
-  height: 56px;
-  padding: 0 20px;
-  border-radius: 999px;
-  background: ${colors.field};
-  border: 1px solid ${colors.fieldBorder};
-`;
-
-const IconBox = styled.span`
-  display: inline-flex;
-  align-items: center;
-  margin-right: 12px;
-`;
-
-const Input = styled.input`
-  flex: 1;
-  width: 0;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: ${colors.text};
-  font-size: 15px;
-
-  &::placeholder {
-    color: ${colors.placeholder};
-  }
-`;
-
-const UserIcon = styled.img`
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-`;
-
-const LockIcon = styled.img`
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-`;
-
-const EyeIcon = styled.img`
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-`;
-
-const EyeOffIcon = styled.img`
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-`;
-
-const Chevron = styled.img`
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-`;
-
-const EyeButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-`;
-
-const SubmitButton = styled.button`
-  height: 60px;
-  margin-top: 8px;
-  border: none;
-  border-radius: 999px;
-  background: ${colors.primary};
-  color: #fff;
-  font-size: 17px;
-  font-weight: 700;
-  cursor: pointer;
-`;
-
-const Footer = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 32px;
-  font-size: 14px;
-  color: ${colors.textMuted};
-`;
-
-const TextLink = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: ${colors.link};
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-`;
