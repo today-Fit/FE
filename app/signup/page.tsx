@@ -2,9 +2,10 @@
 
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { useState } from "react";
-import {useRouter} from "next/router";
+import React, { useState } from "react";
+import {useRouter} from "next/navigation";
 import {signup} from "@/api/auth"
+
 
 const PASSWORD_RULE =  /^(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
@@ -16,7 +17,7 @@ export default function Signup() {
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (loading) return;
 

@@ -2,27 +2,55 @@
 
 import styled from "@emotion/styled";
 import Link from "next/link";
-import { useState } from "react";
-import {useRouter} from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useState, type SubmitEvent } from "react";
+import { login } from "@/api/auth";
 
 export default function Login() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [password, setPassword] = useState("");
-  const [landing, setLanding] = useState(false);
   const router = useRouter();
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (loading) return;
+
+    if (!name.trim()) return setError("이름을 입력해주세요");
+    if (!password) return setError("비밀번호를 입력해주세요");
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      await login({ name: name.trim(), password });
+      router.push("/guide");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "알 수 없는 오류가 발생했어요");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <Page>
       <Card>
         <Title>로그인</Title>
 
-        <Form onSubmit={(e) => e.preventDefault()}>
+        <Form onSubmit={handleSubmit}>
           <InputWrap>
             <IconBox>
               <UserIcon src="/assets/user.svg" alt="유저" />
             </IconBox>
-            <Input type="text" placeholder="아이디를 입력하세요" />
+            <Input
+              type="text"
+              placeholder="아이디를 입력하세요"
+              autoComplete="username"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </InputWrap>
           <InputWrap>
             <IconBox>
@@ -31,6 +59,9 @@ export default function Login() {
             <Input
               type={showPassword ? "text" : "password"}
               placeholder="비밀번호를 입력하세요"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
             <EyeButton
               type="button"
@@ -52,7 +83,11 @@ export default function Login() {
             </CheckLabel>
           </OptionRow>
 
-          <SubmitButton type="submit">로그인</SubmitButton>
+          {error && <ErrorText role="alert">{error}</ErrorText>}
+
+          <SubmitButton type="submit" disabled={loading}>
+            {loading ? "로그인 중..." : "로그인"}
+          </SubmitButton>
         </Form>
 
         <Footer>
@@ -60,13 +95,14 @@ export default function Login() {
 
           <TextLink href="/signup">
             회원가입하기
-            <Chevron src="/assets/chevron-right.svg" alt="오른쪽 화살표" />
+            <Chevron src="/assets/chevron-right.svg" alt="" />
           </TextLink>
         </Footer>
       </Card>
     </Page>
   );
 }
+
 const colors = {
   bg: "#0b0f1a",
   cardTop: "#141c2d",
@@ -79,6 +115,7 @@ const colors = {
   placeholder: "#6b7280",
   primary: "#3b82f6",
   link: "#4f9cf9",
+  error: "#f87171",
 };
 
 const Page = styled.main`
@@ -229,6 +266,13 @@ const Checkbox = styled.input`
   }
 `;
 
+const ErrorText = styled.p`
+  margin: 0;
+  padding: 0 8px;
+  color: ${colors.error};
+  font-size: 13px;
+`;
+
 const SubmitButton = styled.button`
   height: 60px;
   border: none;
@@ -238,6 +282,11 @@ const SubmitButton = styled.button`
   font-size: 17px;
   font-weight: 700;
   cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
 `;
 
 const TextLink = styled(Link)`
